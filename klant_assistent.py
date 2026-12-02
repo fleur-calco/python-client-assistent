@@ -26,92 +26,107 @@ Spelregels:
 print("OUTPUT HELLO")
 
 
-def verzamel_klant():
-    """
-    Vraagt gegevens van één klant/aanvrager en retourneert een dictionary.
+        if klanttype in GELDIGE_KLANTTYPEN:
+            break
 
-    Verwachte keys in de dictionary:
-    - naam (str)
-    - leeftijd (int)
-    - besteding (float)  -> bestedingsniveau per maand in euro's
-    - klanttype (str)    -> 'nieuw', 'bestaand', 'premium'
+        print("Ongeldig klanttype. Kies uit: nieuw, bestaand of premium.")
 
-    Denkstappen (pseudocode):
-    1. Vraag de naam
-    2. Vraag de leeftijd (moet int worden)
-    3. Vraag het bestedingsniveau (moet float worden)
-    4. Vraag het klanttype (alleen nieuw/bestaand/premium)
-    5. Stop alles in een dictionary
-    6. Return de dictionary
+    # Alle gegevens worden samen opgeslagen in één dictionary.
+    klant = {
+        "naam": naam,
+        "leeftijd": leeftijd,
+        "besteding": besteding,
+        "klanttype": klanttype
+    }
 
-    Let op (iteratie 4):
-    - Leeftijd en besteding moeten getallen zijn (anders opnieuw vragen)
-    - Klanttype mag alleen geldige waarden hebben (anders opnieuw vragen)
-    """
-    # TODO: implementeer deze functie
-    pass
+    return klant
 
 
+# ITERATIE 1: één advies bepalen.
+# ITERATIE 2: deze functie kan voor iedere klant in een lijst worden herhaald.
+# De volgorde van if/elif bepaalt de vereiste prioriteit.
 def genereer_advies(klant):
-    """
-    Ontvangt één klant (dictionary) en retourneert één advieslabel (string).
+    """Ontvang een klant-dictionary en retourneer precies één advieslabel."""
 
-    Advieslabels (exact deze strings gebruiken):
-    - 'AOW-check en extra begeleiding'
-    - 'Check aanvullende regelingen / samenloop'
-    - 'Intensievere begeleiding (complex dossier)'
-    - 'Standaard dienstverlening'
-
-    Regels + prioriteit (hoog -> laag):
-    1) Klanttype == 'premium' -> 'Intensievere begeleiding (complex dossier)'
-    2) Leeftijd >= 67         -> 'AOW-check en extra begeleiding'
-    3) Besteding > 100        -> 'Check aanvullende regelingen / samenloop'
-    4) Anders                 -> 'Standaard dienstverlening'
-
-    Denkstappen:
-    1. Lees waarden uit de dictionary
-    2. Gebruik if / elif / else in de juiste volgorde (prioriteit)
-    3. Return één advieslabel
-    """
-    # TODO: implementeer deze functie
-    pass
+    if klant["klanttype"] == "premium":
+        return ADVIES_PREMIUM
+    elif klant["leeftijd"] >= 67:
+        return ADVIES_AOW
+    elif klant["besteding"] > 100:
+        return ADVIES_BESTEDING
+    else:
+        return ADVIES_STANDAARD
 
 
+# ITERATIE 3: de samenvatting is een aparte, herbruikbare functie.
+# ITERATIE 5: deze functie telt ook hoe vaak ieder advies voorkomt.
 def samenvatting(klanten):
-    """
-    Print een samenvatting van alle klanten en adviezen.
+    """Print het aantal klanten en het aantal keer dat elk advies voorkomt."""
 
-    Verwachting (minimaal):
-    - Print het aantal klanten
-    - Print per advieslabel hoe vaak deze voorkomt
+    aantallen = {
+        ADVIES_PREMIUM: 0,
+        ADVIES_AOW: 0,
+        ADVIES_BESTEDING: 0,
+        ADVIES_STANDAARD: 0
+    }
 
-    Denkstappen:
-    1. Loop over de lijst met klanten
-    2. Bepaal per klant het advies (gebruik genereer_advies)
-    3. Tel de adviezen (bijv. met een dict)
-    4. Print het overzicht netjes
-    """
-    # TODO: implementeer deze functie
-    pass
+    for klant in klanten:
+        advies = genereer_advies(klant)
+        aantallen[advies] += 1
+
+    print("\n========== SAMENVATTING ==========")
+    print(f"Totaal aantal klanten: {len(klanten)}")
+    print("\nAantal keer per advieslabel:")
+
+    for advies, aantal in aantallen.items():
+        print(f"- {advies}: {aantal}")
+
+    print("==================================")
 
 
+# ITERATIE 2: meerdere klanten invoeren met een loop.
+# ITERATIE 3: het hoofdprogramma gebruikt de aparte functies.
 def main():
-    """
-    Hoofdprogramma van de applicatie.
+    """Start en voert de KlantAssistent uit."""
 
-    Programmaflow (pseudocode):
-    1. Print startbericht
-    2. Vraag hoeveel klanten worden ingevoerd (moet int zijn)
-    3. Maak een lege lijst voor klanten
-    4. Gebruik een loop om klanten te verzamelen (verzamel_klant)
-    5. Print per klant het advieslabel (genereer_advies)
-    6. Toon een samenvatting (samenvatting)
-    """
-    print("KlantAssistent gestart (WerkZeker Nederland)")
+    print("======================================")
+    print(" KlantAssistent - WerkZeker Nederland")
+    print("======================================")
+    print("Let op: adviezen zijn interne signalen.")
+    print("De tool neemt geen besluiten en kent geen rechten toe.")
 
-    # TODO: implementeer de hoofdlogica
-    pass
+    # Vraag hoeveel klanten worden ingevoerd.
+    while True:
+        try:
+            aantal_klanten = int(input("\nHoeveel klanten wil je invoeren? "))
+            if aantal_klanten < 1:
+                print("Voer minimaal 1 klant in.")
+                continue
+            break
+        except ValueError:
+            print("Ongeldige invoer. Vul een heel getal in.")
+
+    # ITERATIE 2: alle klant-dictionaries worden verzameld in één lijst.
+    klanten = []
+
+    for nummer in range(aantal_klanten):
+        print(f"\nKlant {nummer + 1} van {aantal_klanten}")
+        klant = verzamel_klant()
+        klanten.append(klant)
+
+    # Print per klant precies één advies.
+    print("\n========== KLANTADVIEZEN ==========")
+    for klant in klanten:
+        advies = genereer_advies(klant)
+        print(f"Naam: {klant['naam']}")
+        print(f"Advies: {advies}")
+        print("-----------------------------------")
+
+    # Print het overzicht en de aantallen.
+    samenvatting(klanten)
 
 
+# Dit zorgt ervoor dat main() alleen wordt gestart wanneer dit bestand
+# rechtstreeks wordt uitgevoerd.
 if __name__ == "__main__":
     main()
